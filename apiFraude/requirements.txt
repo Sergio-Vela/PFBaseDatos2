@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+scikit-learn==1.9.1
+joblib
+pandas
+numpy
+sqlalchemy
+pyodbc
+python-dotenv
