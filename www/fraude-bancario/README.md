@@ -26,4 +26,4 @@ FastAPI debe estar disponible en `http://127.0.0.1:8000`. PHP utiliza cURL a tra
 
 ## Alcance de la demostración
 
-Los datos se consultan desde FastAPI y SQL Server. La decisión, el riesgo y el bloqueo de tarjetas se toman exclusivamente en FastAPI. La interfaz solo presenta los resultados y refresca tarjetas y alertas después de cada simulación.
+Los datos se consultan desde FastAPI y SQL Server. El simulador permite editar las 39 variables que recibe el modelo; las variables históricas y derivadas se envían como anulaciones manuales de los valores calculados por la API. La decisión, el riesgo y el bloqueo de tarjetas se toman exclusivamente en FastAPI. Cada simulación se registra en la base de datos y un rechazo puede bloquear la tarjeta seleccionada.

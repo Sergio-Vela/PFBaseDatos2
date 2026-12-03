@@ -21,6 +21,33 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="API de deteccion de fraude", lifespan=lifespan)
 
 
+class VariablesModeloManuales(BaseModel):
+    hours_since_last_txn: float | None = Field(default=None, ge=0)
+    txn_count_last_24h: int | None = Field(default=None, ge=0)
+    time_of_day_hour: int | None = Field(default=None, ge=0, le=23)
+    antiguedad_cliente_dias: float | None = Field(default=None, ge=0)
+    antiguedad_tarjeta_dias: float | None = Field(default=None, ge=0)
+    dias_para_vencimiento: float | None = None
+    gap_horas: float | None = Field(default=None, ge=0)
+    hist_conteo_previo: int | None = Field(default=None, ge=0)
+    hist_tiene_historial: bool | None = None
+    hist_gap_promedio: float | None = Field(default=None, ge=0)
+    hist_monto_promedio: float | None = Field(default=None, ge=0)
+    hist_monto_std: float | None = Field(default=None, ge=0)
+    hist_operaciones_por_dia: float | None = Field(default=None, ge=0)
+    hist_ciudad_ya_vista: bool | None = None
+    hist_pais_ya_visto: bool | None = None
+    hist_categoria_ya_vista: bool | None = None
+    hist_hora_ya_vista: bool | None = None
+    hist_monto_maximo: float | None = Field(default=None, ge=0)
+    hist_lat_anterior: float | None = None
+    hist_lon_anterior: float | None = None
+    day_of_week: str | None = Field(default=None, min_length=1)
+    pos_ciudad: str | None = Field(default=None, min_length=1)
+    pos_pais: str | None = Field(default=None, min_length=1)
+    nombre_comercio: str | None = Field(default=None, min_length=1)
+
+
 class SolicitudSimulacion(BaseModel):
     customer_id: int = Field(gt=0)
     card_id: str = Field(min_length=1)
@@ -41,6 +68,7 @@ class SolicitudSimulacion(BaseModel):
     distance_from_home_km: float = Field(ge=0)
     velocity_score: float = Field(ge=0)
     fecha_hora_transaccion: datetime | None = None
+    variables_modelo: VariablesModeloManuales | None = None
 
 
 def serializar_fila(fila):
@@ -153,24 +181,34 @@ def listar_alertas(
     condiciones = []
     parametros = {}
     if customer_id is not None:
-        condiciones.append("customer_id = :customer_id")
+        condiciones.append("t.customer_id = :customer_id")
         parametros["customer_id"] = customer_id
     if card_id is not None:
-        condiciones.append("card_id = :card_id")
+        condiciones.append("t.card_id = :card_id")
         parametros["card_id"] = card_id
     if decision is not None:
-        condiciones.append("decision = :decision")
+        condiciones.append("t.decision = :decision")
         parametros["decision"] = decision
 
     where = " AND ".join(condiciones)
     if where:
         where = " WHERE " + where
     query = text("""
-        SELECT TOP (100) alerta_id, transaction_simulada_id, customer_id,
-               card_id, decision, risk_score, estado, fecha_hora, description
-        FROM dbo.SimAlerta
+        SELECT TOP (100)
+               a.alerta_id, t.transaction_simulada_id, t.customer_id,
+               t.card_id, t.decision, t.risk_score,
+               COALESCE(a.estado, m.status, t.message_status) AS estado,
+               COALESCE(m.fecha_hora, t.fecha_hora) AS fecha_hora,
+               COALESCE(m.message, t.description) AS description,
+               COALESCE(m.status, t.message_status) AS message_status,
+               t.amount_usd
+        FROM dbo.SimTransaccion AS t
+        LEFT JOIN dbo.SimMensaje AS m
+            ON m.transaction_simulada_id = t.transaction_simulada_id
+        LEFT JOIN dbo.SimAlerta AS a
+            ON a.transaction_simulada_id = t.transaction_simulada_id
     """ + where + """
-        ORDER BY fecha_hora DESC
+        ORDER BY COALESCE(m.fecha_hora, t.fecha_hora) DESC
     """)
     try:
         with database.get_engine().connect() as conexion:
@@ -243,7 +281,7 @@ def simular(solicitud: SolicitudSimulacion):
             detail="No fue posible obtener merchant_risk_score",
         )
 
-    datos = solicitud.model_dump()
+    datos = solicitud.model_dump(exclude={"variables_modelo"})
     datos.update({
         "fecha_hora_transaccion": fecha,
         "merchant_risk_score": float(merchant_risk),
@@ -252,6 +290,8 @@ def simular(solicitud: SolicitudSimulacion):
     })
 
     variables = construir_variables(datos, contexto, historial)
+    if solicitud.variables_modelo is not None:
+        variables.update(solicitud.variables_modelo.model_dump(exclude_none=True))
     frame = pd.DataFrame([variables], columns=model_service.variables)
 
     pipeline = model_service.modelo

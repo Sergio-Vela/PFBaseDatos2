@@ -122,11 +122,11 @@
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="amount">Monto de compra <span class="required">*</span></label>
+                                    <label class="field-label" for="amount">Monto de compra (amount_usd) <span class="required">*</span></label>
                                     <div class="input-with-prefix"><span>$</span><input id="amount" name="monto" type="number" min="1" step="1" placeholder="0" required inputmode="numeric"></div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="merchant">Comercio <span class="required">*</span></label>
+                                    <label class="field-label" for="merchant">Comercio (nombre_comercio) <span class="required">*</span></label>
                                     <div class="select-wrap">
                                         <select id="merchant" name="comercio" required disabled>
                                             <option value="">Cargando comercios...</option>
@@ -135,16 +135,16 @@
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="category">Categoría del comercio <span class="required">*</span></label>
+                                    <label class="field-label" for="category">Categoría (merchant_category) <span class="required">*</span></label>
                                     <div class="select-wrap">
-                                        <select id="category" name="categoria" required disabled>
-                                            <option value="">Se completa al elegir comercio</option>
+                                        <select id="category" name="categoria" required>
+                                            <option value="">Cargando categorías...</option>
                                         </select>
                                         <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="location">Punto de venta o ubicación <span class="required">*</span></label>
+                                    <label class="field-label" for="location">Punto de venta (pos_id) <span class="required">*</span></label>
                                     <div class="select-wrap">
                                         <select id="location" name="ubicacion" required disabled>
                                             <option value="">Cargando puntos de venta...</option>
@@ -153,7 +153,7 @@
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="channel">Canal de compra <span class="required">*</span></label>
+                                    <label class="field-label" for="channel">Canal (channel) <span class="required">*</span></label>
                                     <div class="select-wrap">
                                         <select id="channel" name="canal" required>
                                             <option value="">Selecciona un canal</option>
@@ -167,7 +167,7 @@
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label class="field-label" for="device">Tipo de dispositivo <span class="required">*</span></label>
+                                    <label class="field-label" for="device">Dispositivo (device_type) <span class="required">*</span></label>
                                     <div class="select-wrap">
                                         <select id="device" name="dispositivo" required>
                                             <option value="">Selecciona un dispositivo</option>
@@ -180,10 +180,156 @@
                                         <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     </div>
                                 </div>
+                                <fieldset class="model-fieldset">
+                                    <legend>Variables de entrada del modelo</legend>
+                                    <p class="model-fieldset-help">Estos valores se envían a la red neuronal. Los indicadores binarios se eligen como falso o verdadero.</p>
+                                    <div class="form-grid">
+                                        <div class="form-field">
+                                            <label class="field-label" for="account-balance">Saldo de cuenta (account_balance_usd)</label>
+                                            <input id="account-balance" type="number" min="0" step="any" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="merchant-risk">Riesgo del comercio (merchant_risk_score)</label>
+                                            <input id="merchant-risk" type="number" min="0" step="any" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="cvv-retries">Reintentos CVV (cvv_retry_count)</label>
+                                            <input id="cvv-retries" type="number" min="0" step="1" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="prior-disputes">Disputas previas (prior_disputes)</label>
+                                            <input id="prior-disputes" type="number" min="0" step="1" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="distance-home">Distancia desde casa, km (distance_from_home_km)</label>
+                                            <input id="distance-home" type="number" min="0" step="any" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="velocity-score">Velocidad de transacción (velocity_score)</label>
+                                            <input id="velocity-score" type="number" min="0" step="any" value="0" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="currency">Moneda (moneda)</label>
+                                            <div class="select-wrap">
+                                                <select id="currency" required>
+                                                    <option value="USD">USD</option>
+                                                </select>
+                                                <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                            </div>
+                                        </div>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Comercio nuevo (is_new_merchant)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="is_new_merchant" value="0" checked> Falso</label>
+                                                <label><input type="radio" name="is_new_merchant" value="1"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">VPN utilizada (used_vpn)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="used_vpn" value="0" checked> Falso</label>
+                                                <label><input type="radio" name="used_vpn" value="1"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">País IP distinto (ip_country_mismatch)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="ip_country_mismatch" value="0" checked> Falso</label>
+                                                <label><input type="radio" name="ip_country_mismatch" value="1"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Dirección de envío distinta (billing_shipping_mismatch)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="billing_shipping_mismatch" value="0" checked> Falso</label>
+                                                <label><input type="radio" name="billing_shipping_mismatch" value="1"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="model-fieldset">
+                                    <legend>Variables históricas y derivadas del modelo</legend>
+                                    <p class="model-fieldset-help">Puedes editar estos valores para experimentar. Sobrescriben los valores calculados automáticamente por la API.</p>
+                                    <div class="form-grid">
+                                        <div class="form-field"><label class="field-label" for="hours-since-last">Horas desde última compra (hours_since_last_txn)</label><input id="hours-since-last" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="txn-count-24h">Compras en 24 horas (txn_count_last_24h)</label><input id="txn-count-24h" type="number" min="0" step="1" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="time-of-day">Hora (time_of_day_hour)</label><input id="time-of-day" type="number" min="0" max="23" step="1" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="customer-age-days">Antigüedad del cliente, días (antiguedad_cliente_dias)</label><input id="customer-age-days" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="card-age-days">Antigüedad de tarjeta, días (antiguedad_tarjeta_dias)</label><input id="card-age-days" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="card-expiry-days">Días para vencimiento (dias_para_vencimiento)</label><input id="card-expiry-days" type="number" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="gap-hours">Intervalo previo, horas (gap_horas)</label><input id="gap-hours" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-count">Transacciones previas (hist_conteo_previo)</label><input id="history-count" type="number" min="0" step="1" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-gap">Intervalo histórico promedio, horas (hist_gap_promedio)</label><input id="history-gap" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-amount-avg">Monto histórico promedio (hist_monto_promedio)</label><input id="history-amount-avg" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-amount-std">Desviación de montos (hist_monto_std)</label><input id="history-amount-std" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-ops-day">Operaciones por día (hist_operaciones_por_dia)</label><input id="history-ops-day" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-max-amount">Monto histórico máximo (hist_monto_maximo)</label><input id="history-max-amount" type="number" min="0" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-lat">Latitud POS anterior (hist_lat_anterior)</label><input id="history-lat" type="number" step="any" value="0" required></div>
+                                        <div class="form-field"><label class="field-label" for="history-lon">Longitud POS anterior (hist_lon_anterior)</label><input id="history-lon" type="number" step="any" value="0" required></div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="day-of-week">Día de semana (day_of_week)</label>
+                                            <div class="select-wrap">
+                                                <select id="day-of-week" required>
+                                                    <option>Lunes</option><option>Martes</option><option>Miercoles</option><option>Jueves</option><option>Viernes</option><option>Sabado</option><option>Domingo</option>
+                                                </select>
+                                                <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                            </div>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="model-pos-city">Ciudad POS (pos_ciudad)</label>
+                                            <div class="select-wrap">
+                                                <select id="model-pos-city" required><option value="">Selecciona un POS</option></select>
+                                                <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                            </div>
+                                        </div>
+                                        <div class="form-field">
+                                            <label class="field-label" for="model-pos-country">País POS (pos_pais)</label>
+                                            <div class="select-wrap">
+                                                <select id="model-pos-country" required><option value="">Selecciona un POS</option></select>
+                                                <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                            </div>
+                                        </div>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Historial previo (hist_tiene_historial)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="hist_tiene_historial" value="false" checked> Falso</label>
+                                                <label><input type="radio" name="hist_tiene_historial" value="true"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Ciudad POS ya vista (hist_ciudad_ya_vista)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="hist_ciudad_ya_vista" value="false" checked> Falso</label>
+                                                <label><input type="radio" name="hist_ciudad_ya_vista" value="true"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">País POS ya visto (hist_pais_ya_visto)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="hist_pais_ya_visto" value="false" checked> Falso</label>
+                                                <label><input type="radio" name="hist_pais_ya_visto" value="true"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Categoría ya vista (hist_categoria_ya_vista)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="hist_categoria_ya_vista" value="false" checked> Falso</label>
+                                                <label><input type="radio" name="hist_categoria_ya_vista" value="true"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="form-field boolean-field">
+                                            <legend class="field-label">Hora ya vista (hist_hora_ya_vista)</legend>
+                                            <div class="radio-options">
+                                                <label><input type="radio" name="hist_hora_ya_vista" value="false" checked> Falso</label>
+                                                <label><input type="radio" name="hist_hora_ya_vista" value="true"> Verdadero</label>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </fieldset>
                             </div>
                             <p id="form-error" class="form-error is-hidden" role="alert"></p>
                             <div class="form-footer">
-                                <span class="form-footnote"><span aria-hidden="true">ⓘ</span> Simulación local; no se realiza ningún cargo.</span>
+                                <span class="form-footnote"><span aria-hidden="true">ⓘ</span> La simulación se registra; un rechazo puede bloquear la tarjeta.</span>
                                 <button id="simulate-button" class="primary-button" type="submit" disabled>
                                     Simular transacción
                                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -201,7 +347,7 @@
                             <span class="illustrative-tag">RESULTADO DE FASTAPI</span>
                         </div>
                         <div id="result-content"></div>
-                        <p class="result-disclaimer">Este resultado se genera con reglas locales de demostración. No es una predicción de la red neuronal.</p>
+                        <p class="result-disclaimer">La decisión y el riesgo corresponden al modelo neuronal cargado en FastAPI.</p>
                     </section>
                 </div>
 

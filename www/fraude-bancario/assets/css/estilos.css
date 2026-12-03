@@ -767,6 +767,63 @@ h1 {
     min-width: 0;
 }
 
+.model-fieldset {
+    min-width: 0;
+    margin: 22px 0 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+.model-fieldset > legend {
+    padding-right: 9px;
+    color: #2a3a51;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.model-fieldset-help {
+    margin: -5px 0 14px;
+    color: #8390a2;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.boolean-field {
+    min-width: 0;
+    margin: 0;
+    padding: 9px 10px 10px;
+    border: 1px solid #dfe5ec;
+    border-radius: 7px;
+}
+
+.boolean-field > legend {
+    padding: 0;
+}
+
+.radio-options {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.radio-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #526179;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.radio-options input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue);
+}
+
 .form-field-wide {
     grid-column: 1 / -1;
 }
@@ -999,6 +1056,13 @@ h1 {
 .alert-merchant > span {
     margin: 0 3px;
     color: #bcc4ce;
+}
+
+.alert-message {
+    margin: 8px 0 0;
+    color: #58677c;
+    font-size: 10px;
+    line-height: 1.45;
 }
 
 .alert-item-bottom {

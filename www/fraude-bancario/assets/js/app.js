@@ -16,6 +16,8 @@
     const merchantSelect = document.getElementById('merchant');
     const categorySelect = document.getElementById('category');
     const posSelect = document.getElementById('location');
+    const modelPosCitySelect = document.getElementById('model-pos-city');
+    const modelPosCountrySelect = document.getElementById('model-pos-country');
     const form = document.getElementById('transaction-form');
     const simulateButton = document.getElementById('simulate-button');
     const prerequisite = document.getElementById('form-prerequisite');
@@ -143,6 +145,7 @@
                 merchantSelect.appendChild(option);
             });
             merchantSelect.disabled = false;
+            populateCategories();
             populatePointsOfSale();
         } catch (error) {
             merchantSelect.innerHTML = '<option value="">No fue posible cargar comercios</option>';
@@ -163,6 +166,34 @@
             posSelect.appendChild(option);
         });
         posSelect.disabled = pointsOfSale.length === 0;
+        populateDistinctOptions(modelPosCitySelect, pointsOfSale.map(function (pos) { return pos.ciudad; }), 'Selecciona ciudad POS');
+        populateDistinctOptions(modelPosCountrySelect, pointsOfSale.map(function (pos) { return pos.pais; }), 'Selecciona país POS');
+    }
+
+    function populateDistinctOptions(select, values, placeholder) {
+        const distinct = Array.from(new Set(values.filter(Boolean))).sort();
+        select.innerHTML = '<option value="">' + escapeHtml(placeholder) + '</option>';
+        distinct.forEach(function (value) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            select.appendChild(option);
+        });
+        select.disabled = distinct.length === 0;
+    }
+
+    function populateCategories() {
+        const categories = Array.from(new Set(merchants.map(function (merchant) {
+            return merchant.categoria;
+        }).filter(Boolean))).sort();
+        categorySelect.innerHTML = '<option value="">Selecciona categoría</option>';
+        categories.forEach(function (category) {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            categorySelect.appendChild(option);
+        });
+        categorySelect.disabled = categories.length === 0;
     }
 
     async function loadClient(clientId) {
@@ -336,8 +367,9 @@
             item.innerHTML =
                 '<div class="alert-item-top"><span class="alert-time">' + escapeHtml(formatDateTime(alert.fecha_hora)) + '</span><span class="decision-badge badge-' + decisionKey + '">' + label + '</span></div>' +
                 '<strong class="alert-client">Cliente ' + escapeHtml(alert.customer_id) + '</strong>' +
-                '<span class="alert-merchant">Alerta ' + escapeHtml(alert.alerta_id) + ' <span>·</span> ' + escapeHtml(alert.card_id) + '</span>' +
-                '<div class="alert-item-bottom"><strong>' + escapeHtml(alert.estado || alert.message_status || 'PENDING') + '</strong><span>Riesgo <b class="risk-' + decisionKey + '">' + (Number(alert.risk_score) * 100).toFixed(2) + '%</b></span></div>';
+                '<span class="alert-merchant">Transaccion ' + escapeHtml(alert.transaction_simulada_id) + ' <span>·</span> ' + escapeHtml(alert.card_id) + '</span>' +
+                '<p class="alert-message">' + escapeHtml(alert.description || 'Mensaje no disponible.') + '</p>' +
+                '<div class="alert-item-bottom"><strong>' + escapeHtml(alert.message_status || alert.estado || 'PENDING') + '</strong><span>Riesgo <b class="risk-' + decisionKey + '">' + (Number(alert.risk_score) * 100).toFixed(2) + '%</b></span></div>';
             alertsList.appendChild(item);
         });
     }
@@ -382,26 +414,60 @@
             return;
         }
 
+        function numericValue(id) {
+            return Number(document.getElementById(id).value);
+        }
+
+        function booleanValue(name) {
+            return form.querySelector('input[name="' + name + '"]:checked').value === 'true';
+        }
+
         const payload = {
             customer_id: selectedClient.id,
             card_id: selectedCardId,
             pos_id: posId,
             amount_usd: amount,
-            account_balance_usd: 0,
+            account_balance_usd: numericValue('account-balance'),
             device_type: document.getElementById('device').value,
             channel: document.getElementById('channel').value,
             merchant_category: categorySelect.value,
-            moneda: 'USD',
-            is_new_merchant: 0,
-            used_vpn: 0,
-            ip_country_mismatch: 0,
-            billing_shipping_mismatch: 0,
-            cvv_retry_count: 0,
-            merchant_risk_score: merchant.nivel_riesgo == null ? null : Number(merchant.nivel_riesgo),
-            prior_disputes: 0,
-            distance_from_home_km: 0,
-            velocity_score: 0,
-            fecha_hora_transaccion: new Date().toISOString()
+            moneda: document.getElementById('currency').value,
+            is_new_merchant: Number(form.querySelector('input[name="is_new_merchant"]:checked').value),
+            used_vpn: Number(form.querySelector('input[name="used_vpn"]:checked').value),
+            ip_country_mismatch: Number(form.querySelector('input[name="ip_country_mismatch"]:checked').value),
+            billing_shipping_mismatch: Number(form.querySelector('input[name="billing_shipping_mismatch"]:checked').value),
+            cvv_retry_count: numericValue('cvv-retries'),
+            merchant_risk_score: numericValue('merchant-risk'),
+            prior_disputes: numericValue('prior-disputes'),
+            distance_from_home_km: numericValue('distance-home'),
+            velocity_score: numericValue('velocity-score'),
+            fecha_hora_transaccion: new Date().toISOString(),
+            variables_modelo: {
+                hours_since_last_txn: numericValue('hours-since-last'),
+                txn_count_last_24h: numericValue('txn-count-24h'),
+                time_of_day_hour: numericValue('time-of-day'),
+                antiguedad_cliente_dias: numericValue('customer-age-days'),
+                antiguedad_tarjeta_dias: numericValue('card-age-days'),
+                dias_para_vencimiento: numericValue('card-expiry-days'),
+                gap_horas: numericValue('gap-hours'),
+                hist_conteo_previo: numericValue('history-count'),
+                hist_tiene_historial: booleanValue('hist_tiene_historial'),
+                hist_gap_promedio: numericValue('history-gap'),
+                hist_monto_promedio: numericValue('history-amount-avg'),
+                hist_monto_std: numericValue('history-amount-std'),
+                hist_operaciones_por_dia: numericValue('history-ops-day'),
+                hist_ciudad_ya_vista: booleanValue('hist_ciudad_ya_vista'),
+                hist_pais_ya_visto: booleanValue('hist_pais_ya_visto'),
+                hist_categoria_ya_vista: booleanValue('hist_categoria_ya_vista'),
+                hist_hora_ya_vista: booleanValue('hist_hora_ya_vista'),
+                hist_monto_maximo: numericValue('history-max-amount'),
+                hist_lat_anterior: numericValue('history-lat'),
+                hist_lon_anterior: numericValue('history-lon'),
+                day_of_week: document.getElementById('day-of-week').value,
+                pos_ciudad: modelPosCitySelect.value,
+                pos_pais: modelPosCountrySelect.value,
+                nombre_comercio: merchant.nombre_comercio
+            }
         };
 
         submitting = true;
@@ -458,10 +524,20 @@
 
     merchantSelect.addEventListener('change', function () {
         const merchant = merchants.find(function (item) { return String(item.comercio_id) === merchantSelect.value; });
-        categorySelect.innerHTML = merchant
-            ? '<option value="' + escapeHtml(merchant.categoria || '') + '">' + escapeHtml(merchant.categoria || 'Sin categoria') + '</option>'
-            : '<option value="">Se completa al elegir comercio</option>';
-        categorySelect.disabled = !merchant;
+        if (merchant) {
+            categorySelect.value = merchant.categoria || '';
+            document.getElementById('merchant-risk').value = merchant.nivel_riesgo == null
+                ? '0'
+                : String(merchant.nivel_riesgo);
+        }
+    });
+
+    posSelect.addEventListener('change', function () {
+        const pos = pointsOfSale.find(function (item) { return String(item.pos_id) === posSelect.value; });
+        if (pos) {
+            modelPosCitySelect.value = pos.ciudad || '';
+            modelPosCountrySelect.value = pos.pais || '';
+        }
     });
 
     form.addEventListener('submit', handleSubmit);
@@ -482,4 +558,8 @@
     loadReferenceData();
     loadAlerts();
     updateFormAvailability();
+    const nowUtc = new Date();
+    const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
+    document.getElementById('time-of-day').value = String(nowUtc.getUTCHours());
+    document.getElementById('day-of-week').value = weekdays[nowUtc.getUTCDay()];
 }());
